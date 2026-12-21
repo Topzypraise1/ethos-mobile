@@ -470,13 +470,13 @@ private fun CreateVaultDialog(onCreate: (String, Int) -> Unit, onDismiss: () -> 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Vault") },
+        title = { Text(stringResource(R.string.create_vault_title)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = beneficiary,
                     onValueChange = { beneficiary = it },
-                    label = { Text("Beneficiary Stellar address") },
+                    label = { Text(stringResource(R.string.beneficiary_stellar_address_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     isError = beneficiary.isNotEmpty() && !isBeneficiaryValid,
@@ -487,14 +487,14 @@ private fun CreateVaultDialog(onCreate: (String, Int) -> Unit, onDismiss: () -> 
                     }
                 )
                 Spacer(Modifier.height(12.dp))
-                Text("Check-in interval: ${days.toInt()} days",
+                Text(stringResource(R.string.vault_checkin_interval, days.toInt()),
                     style = MaterialTheme.typography.bodySmall)
                 Slider(value = days, onValueChange = { days = it }, valueRange = 1f..365f, steps = 363)
             }
         },
         confirmButton = {
             TextButton(onClick = { onCreate(beneficiary, days.toInt()) },
-                enabled = isBeneficiaryValid) { Text("Create") }
+                enabled = isBeneficiaryValid) { Text(stringResource(R.string.create_vault_action)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )

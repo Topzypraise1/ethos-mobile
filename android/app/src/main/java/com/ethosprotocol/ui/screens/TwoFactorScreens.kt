@@ -7,9 +7,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ethosprotocol.R
 import com.ethosprotocol.models.TwoFactorMethod
 import com.ethosprotocol.ui.TwoFactorViewModel
 
@@ -59,10 +61,10 @@ fun TwoFactorSetupScreen(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Enable 2FA") },
+        title = { Text(stringResource(R.string.twofa_enable)) },
         text = {
             Column {
-                Text("Authentication Method", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.twofa_verification_title), style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(8.dp))
                 // #227: Only render available methods.
                 availableMethods.forEach { method ->
@@ -85,13 +87,13 @@ fun TwoFactorSetupScreen(
                 if (selectedMethod == TwoFactorMethod.sms) {
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(value = phone, onValueChange = { phone = it },
-                        label = { Text("Phone number") }, singleLine = true,
+                        label = { Text(stringResource(R.string.twofa_phone_label)) }, singleLine = true,
                         modifier = Modifier.fillMaxWidth())
                 }
                 if (selectedMethod == TwoFactorMethod.email) {
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(value = email, onValueChange = { email = it },
-                        label = { Text("Email address") }, singleLine = true,
+                        label = { Text(stringResource(R.string.twofa_email_label)) }, singleLine = true,
                         modifier = Modifier.fillMaxWidth())
                 }
                 state.error?.let {
@@ -202,7 +204,7 @@ private fun TwoFactorVerifyScreen(
         Spacer(Modifier.height(16.dp))
         OutlinedTextField(
             value = otp, onValueChange = { otp = it },
-            label = { Text("6-digit code") }, singleLine = true,
+            label = { Text(stringResource(R.string.twofa_code_hint)) }, singleLine = true,
             modifier = Modifier.width(200.dp),
             textStyle = MaterialTheme.typography.headlineSmall,
             enabled = !state.isOtpBlocked
@@ -246,7 +248,7 @@ private fun TwoFactorVerifyScreen(
             )
             Spacer(Modifier.width(8.dp))
             Column {
-                Text("Remember this device", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.remember_device), style = MaterialTheme.typography.bodyMedium)
                 Text(
                     "Skip 2FA on this device for 30 days",
                     style = MaterialTheme.typography.bodySmall,
@@ -266,7 +268,7 @@ private fun TwoFactorVerifyScreen(
             enabled = otp.length == 6 && !state.isLoading && !state.isOtpBlocked
         ) {
             if (state.isLoading) AccessibleCircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-            else Text("Verify")
+            else Text(stringResource(R.string.action_verify))
         }
     }
 }
@@ -418,13 +420,13 @@ fun TwoFactorSwitchScreen(
                 if (selectedMethod == TwoFactorMethod.sms) {
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(value = phone, onValueChange = { phone = it },
-                        label = { Text("Phone number") }, singleLine = true,
+                        label = { Text(stringResource(R.string.twofa_phone_label)) }, singleLine = true,
                         modifier = Modifier.fillMaxWidth())
                 }
                 if (selectedMethod == TwoFactorMethod.email) {
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(value = email, onValueChange = { email = it },
-                        label = { Text("Email address") }, singleLine = true,
+                        label = { Text(stringResource(R.string.twofa_email_label)) }, singleLine = true,
                         modifier = Modifier.fillMaxWidth())
                 }
                 state.error?.let {
