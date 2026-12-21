@@ -328,6 +328,7 @@ class ApiClient(
                 }
                 ApiCompressionMetrics.record(response)
             }
+            recordResponseDiagnostics("POST", path, response)
             val result = when (response.status.value) {
                 in 200..299 -> ApiResult.Success(if (T::class == Unit::class) Unit as T else response.body())
                 // #211: a 401 can carry a human-readable reason in its body (e.g. an expired
@@ -379,6 +380,7 @@ class ApiClient(
                 }
                 ApiCompressionMetrics.record(response)
             }
+            recordResponseDiagnostics("DELETE", path, response)
             // Ktor does not throw on non-2xx responses by default, so the status must be
             // checked explicitly here (as get()/post() already do) — otherwise a failed
             // deletion (401/500/etc.) is silently reported back to callers as success.
@@ -480,8 +482,19 @@ class ApiClient(
         header("X-API-Version", API_VERSION)
     }
 
+    // #983: response diagnostics are wired here so the debug log and the
+    // security-header validator are live protections, not dead classes.
+    private fun recordResponseDiagnostics(method: String, path: String, response: HttpResponse) {
+        ApiDebugLog.record(method, path, response.status.value)
+        val headers = response.headers.entries().associate { (name, values) ->
+            name to values.joinToString(", ")
+        }
+        SecurityHeaderValidator.validate(headers)
+    }
+
     private suspend inline fun <reified T> HttpResponse.toApiResult(path: String): ApiResult<T> {
         ApiCompressionMetrics.record(this)
+        recordResponseDiagnostics("GET", path, this)
         return when (status.value) {
             in 200..299 -> {
                 val body: T = body()
@@ -623,19 +636,6 @@ class ApiClient(
     }
 }
 
-object HpkpTelemetry {
-    private val _pinHeadersSeen = AtomicLong(0)
-    private val _reportOnlyHeadersSeen = AtomicLong(0)
-
-    val pinHeadersSeen: Long get() = _pinHeadersSeen.get()
-    val reportOnlyHeadersSeen: Long get() = _reportOnlyHeadersSeen.get()
-
-    fun record(response: HttpResponse) {
-        if (response.headers["Public-Key-Pins"] != null) _pinHeadersSeen.incrementAndGet()
-        if (response.headers["Public-Key-Pins-Report-Only"] != null) _reportOnlyHeadersSeen.incrementAndGet()
-    }
-}
-
 object ApiCompressionMetrics {
     private val _compressedResponses = AtomicLong(0)
     private val _uncompressedResponses = AtomicLong(0)
@@ -696,18 +696,6 @@ class ApiCircuitBreaker(
     }
 }
 
-object ApiResponseDecompressionMetrics {
-    private val _decompressedResponses = AtomicLong(0)
-
-    val decompressedResponses: Long get() = _decompressedResponses.get()
-
-    fun record(response: HttpResponse) {
-        val encoding = response.headers[HttpHeaders.ContentEncoding]
-        if (encoding != null && !encoding.equals("identity", ignoreCase = true)) {
-            _decompressedResponses.incrementAndGet()
-        }
-    }
-}
 
 // ── #117 helper ────────────────────────────────────────────────────────────────
 
